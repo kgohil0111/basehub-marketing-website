@@ -1,62 +1,169 @@
 @import "tailwindcss";
 
-@config '../../tailwind.config.ts';
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+  Theme: Darkmatter from 21st.dev
+  https://21st.dev/community/themes/darkmatter
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
+  Changed for contrast and meaning:
+  - light --primary-foreground is dark (white on this orange is about 3:1)
+  - light --muted-foreground is a little darker
+  - --primary-text and --secondary-text are for coloured text on the page
+  - dark --destructive is red (the original teal reads as success)
+  - --input is stronger, so that field borders are visible
 */
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--gray-200, currentColor);
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --primary: #d87943;
+  --primary-foreground: #121113;
+  --primary-text: #a34a17;
+  --secondary: #527575;
+  --secondary-text: #3f6060;
+  --muted: #f3f4f6;
+  --muted-foreground: #5b6270;
+  --accent: #eeeeee;
+  --accent-foreground: #111827;
+  --destructive: #c42b2b;
+  --border: #e5e7eb;
+  --input: #868d99;
+  --ring: #a34a17;
+  --radius: 0.75rem;
+  --header-height: 4rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #121113;
+  --foreground: #c1c1c1;
+  --card: #181719;
+  --card-foreground: #c1c1c1;
+  --primary: #e78a53;
+  --primary-foreground: #121113;
+  --primary-text: #e78a53;
+  --secondary: #5f8787;
+  --secondary-text: #83aeae;
+  --muted: #222222;
+  --muted-foreground: #969696;
+  --accent: #333333;
+  --accent-foreground: #d6d6d6;
+  --destructive: #f07a70;
+  --border: #2a2a2a;
+  --input: #6c6c6c;
+  --ring: #e78a53;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-text: var(--secondary-text);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --animate-rise: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-flow: flow 0.7s linear infinite;
+  --animate-typing: typing 1.2s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -8;
+    }
+  }
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.3;
+      transform: none;
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
   }
 }
 
-:root {
-  --header-height: 64px;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 
-  text-rendering: geometricprecision;
-  -webkit-text-size-adjust: 100%;
-  -webkit-font-smoothing: antialiased;
-  -moz-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  html {
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 35%, transparent);
+  }
 }
 
-:root:not(html.dark) {
-  /* colors */
-  color: var(--text-primary);
-  background-color: var(--surface-primary);
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
-:root:not(html.dark) ::selection {
-  background-color: var(--accent-200);
-}
-
-:root:not(html.dark) *:focus-visible {
-  outline-color: var(--accent-300);
-}
-
-:root {
-  color: var(--dark-text-primary);
-  background-color: var(--dark-surface-primary);
-}
-
-:root ::selection {
-  background-color: var(--accent-950);
-}
-
-:root *:focus-visible {
-  outline-color: var(--accent-400);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

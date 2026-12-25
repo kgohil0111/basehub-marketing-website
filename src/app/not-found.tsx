@@ -1,19 +1,20 @@
-import { ButtonLink } from "@/common/button";
-import { Heading } from "@/common/heading";
-import { Section } from "@/common/layout";
+import { Footer } from "@/components/site/footer";
+import { ButtonLink } from "@/components/ui/button";
+import { Section, SectionHeading } from "@/components/ui/section";
 
 export default function NotFound() {
   return (
-    <Section className="flex h-[calc(100vh-var(--header-height))] flex-col justify-center">
-      <Heading
-        subtitle="The page you're trying to access does not exist."
-        tag="404"
-      >
-        <h2>Page not found</h2>
-      </Heading>
-      <ButtonLink href="/" intent="primary">
-        Go back to Homepage
-      </ButtonLink>
-    </Section>
+    <>
+      <main id="main">
+        <Section className="min-h-[60vh]">
+          <SectionHeading
+            title="We can't find that page"
+            description="The address may have changed, or the page was removed."
+          />
+          <ButtonLink href="/">Go to the home page</ButtonLink>
+        </Section>
+      </main>
+      <Footer />
+    </>
   );
 }

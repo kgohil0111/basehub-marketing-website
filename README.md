@@ -1,45 +1,48 @@
-![Open Graph, Homepage (2) (1)](https://github.com/basehub-ai/marketing-website-template/assets/40034115/e8566293-9c58-4467-a4c7-7a700eea10c8)
+# Northdesk AI
 
-[BaseHub Templates](https://basehub.com/templates) are production-ready website templates, powered by BaseHub.
+A portfolio concept site for a fictional agency that builds AI agents. The chat agent and the lead form are real.
 
-# Marketing Website Template
+Built with Next.js, React, Tailwind CSS, the Vercel AI SDK and HubSpot Forms.
 
-[![Use template](https://basehub.com/template-button.svg)](https://basehub.com/basehub/marketing-website)
+## Setup
 
-Fully featured marketing website.
+You need Node 26 and Yarn 1.22.
 
-- 🔸 Perfect for startups and indie hackers looking to showcase their SaaS
-- 🔸 Fully editable from BaseHub
-- 🔸 Comes with Search, Dark/Light Mode, Analytics, and more
-- 🔸 Requires just a BaseHub account and a deployment platform—no other service
-
-## Stack
-
-- Next.js
-- BaseHub
-- Tailwind CSS
-
-## One Click Deployment
-
-[![Deploy with Vercel](https://vercel.com/button)]([](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fbasehub-ai%2Fmarketing-website-template&integration-ids=oac_xwgyJe0UwFLtsKIvIScYh0rY&env=&demo-url=https%3A%2F%2Fnextjs-marketing-website.basehub.com%2F&demo-description=Introducing%20the%20%E2%80%9CCMS%20Marketing%20Website%20Template%E2%80%9D%20by%20BaseHub%E2%80%94a%20sleek%2C%20modern%2C%20and%20fully%20responsive%20solution%20for%20your%20marketing%20needs.%20This%20template%20is%20designed%20to%20empower%20businesses%20with%20an%20intuitive%2C%20easy-to-navigate%20interface%20that%20seamlessly%20integrates%20with%20any%20CMS%20platform.%0A%0AKey%20Features%3A%0A%0A%09%E2%80%A2%09Responsive%20Design%3A%20Ensures%20optimal%20viewing%20experience%20across%20all%20devices%2C%20from%20desktops%20to%20smartphones.%0A%09%E2%80%A2%09Customizable%20Layouts%3A%20Offers%20flexible%20and%20dynamic%20layout%20options%20to%20suit%20various%20content%20needs%20and%20styles.%0A%09%E2%80%A2%09SEO%20Friendly%3A%20Built%20with%20SEO%20best%20practices%20in%20mind%20to%20improve%20your%20search%20engine%20rankings%20and%20drive%20organic%20traffic.%0A%09%E2%80%A2%09Blog%20and%20Changelog%3A%20Blog%20and%20changelog%20integrated%20to%20have%20a%20nice%20experience.%0A%09%E2%80%A2%09Integrated%20Analytics%3A%20Easy%20integration%20with%20popular%20analytics%20tools%20to%20track%20and%20analyze%20website%20performance.%0A%09%E2%80%A2%09Social%20Media%20Integration%3A%20Connect%20and%20engage%20with%20your%20audience%20through%20seamless%20social%20media%20integration.%0A%09%E2%80%A2%09Text%20based%20Search%3A%20Out%20of%20the%20box%20integrated%20search%20with%20BaseHub%0A%0AWhether%20you%20are%20launching%20a%20new%20product%2C%20promoting%20a%20service%2C%20or%20building%20brand%20awareness%2C%20the%20%E2%80%9CCMS%20Marketing%20Website%20Template%22%20will%20fits%20perfectly.&demo-image=https%3A%2F%2Fbasehub.earth%2Ffa068a12%2FuK8Uaibmc32TOGypkLvBu%2Freadme-(2).png&external-id=mly6i259eym3jkyvq6txyciu%3AViwfZNGQgCUccNVudPIns))
-
-_You can deploy this anywhere. Vercel works nicely and with one click._
-
-## Local Development
-
-**Install dependencies**
 ```bash
-pnpm i
+yarn install
+cp .env.example .env.local   # skip this if you already have .env.local
+yarn dev
 ```
 
-**Add your BASEHUB_TOKEN to `.env.local`**
-```txt
-# .env.local
+Then open http://localhost:3000.
 
-BASEHUB_TOKEN="<get-it-from-your-basehub-repo>"
-```
+## Environment variables
 
-**Start the dev server**
-```bash
-pnpm dev
-```
+All of them are used on the server only.
+
+| Name | What it does |
+|---|---|
+| `LLM_PROVIDER` | `groq` (default), `openai` or `openrouter` |
+| `LLM_MODEL` | Main model. On Groq the default is `openai/gpt-oss-120b` |
+| `LLM_FALLBACK_MODEL` | Used when the main model is busy or fails. On Groq the default is `openai/gpt-oss-20b` |
+| `LLM_API_KEY` | Key for the provider. If empty, `GROQ_API_KEY`, `OPENAI_API_KEY` or `OPENROUTER_API_KEY` is used |
+| `HUBSPOT_PORTAL_ID`, `HUBSPOT_FORM_GUID` | The HubSpot form that receives leads |
+
+## Where things are
+
+- `src/content/`: all site copy. The pages and the chat agent read the same files, so a change here updates both
+- `src/content/knowledge.ts`: turns the content into the text the agent answers from
+- `src/lib/chat-prompt.ts`: the agent's rules
+- `src/components/chat/`: the shared conversation, chat panel and launcher
+- `src/components/lead-form.tsx`: the form used on `/contact` and in the chat
+- `src/app/api/chat`, `src/app/api/lead`: server routes
+- `src/app/globals.css`: theme variables
+
+## Good to know
+
+- The values in `companySizes` (`src/content/contact.ts`) must match the internal values of the HubSpot dropdown.
+- Rate limits are kept in memory, so they reset when a server instance restarts. Use a shared store such as Redis for a strict limit.
+
+## Credits
+
+Theme: [Darkmatter](https://21st.dev/community/themes/darkmatter). The hero layout and pipeline are adapted from [this 21st.dev component](https://21st.dev/@themeocean/components/ai-automation-agency-hero-with-interactive-agent-pipeline).

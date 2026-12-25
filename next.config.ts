@@ -1,14 +1,11 @@
-import { NextConfig } from "next";
+import type { NextConfig } from "next";
 
-const nextConfig = {
-  logging: {
-    fetches: {
-      fullUrl: true,
-    },
-  },
-  images: {
-    remotePatterns: [{ hostname: "assets.basehub.com" }, { hostname: "basehub.earth" }],
-  },
-} satisfies NextConfig;
+const nextConfig: NextConfig = {
+  redirects: async () => [
+    { source: "/contact-us", destination: "/contact", permanent: true },
+    { source: "/ask-ai-rag", destination: "/ask-ai", permanent: true },
+    { source: "/pricing", destination: "/packages", permanent: true },
+  ],
+};
 
 export default nextConfig;
