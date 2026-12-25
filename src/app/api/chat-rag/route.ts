@@ -1,5 +1,11 @@
 import { groq } from "@ai-sdk/groq";
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import {
+  convertToModelMessages,
+  createUIMessageStreamResponse,
+  streamText,
+  toUIMessageStream,
+  type UIMessage,
+} from "ai";
 import { searchSimilarDocuments, getDocumentCount } from "@/lib/rag";
 
 const WEBSITE_DOMAIN = "https://basehub-marketing-website-one-sooty.vercel.app";
@@ -89,7 +95,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: groq("llama-3.3-70b-versatile"),
-    system: `You are a helpful assistant for the website ${WEBSITE_DOMAIN}.
+    instructions: `You are a helpful assistant for the website ${WEBSITE_DOMAIN}.
 
 IMPORTANT RULES:
 1. You can ONLY answer questions about content from ${WEBSITE_DOMAIN}
@@ -109,8 +115,10 @@ When answering:
 - If you mention a page, make it a clickable link
 - If the content doesn't contain the answer, say "I couldn't find that information on the website"
 - Be conversational and helpful${websiteContext}`,
-    messages: convertToModelMessages(messages),
+    messages: await convertToModelMessages(messages),
   });
 
-  return result.toUIMessageStreamResponse();
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream: result.stream }),
+  });
 }
