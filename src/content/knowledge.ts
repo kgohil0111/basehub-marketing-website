@@ -7,6 +7,7 @@ import { home } from "./home";
 import { packages, pricingNote } from "./packages";
 import { privacyPage } from "./privacy";
 import { processSteps } from "./process";
+import { projectInfoPage } from "./project-info";
 import { services } from "./services";
 import { site } from "./site";
 import { exampleLabel, useCases } from "./use-cases";
@@ -60,6 +61,11 @@ export const knowledge = [
   ...aboutPage.body,
   ...aboutPage.principles.map((p) => `${p.title}: ${p.text}`),
   ...aboutPage.concept.text,
+
+  "# How this website was built (page: /project-info)",
+  ...projectInfoPage.overview,
+  ...projectInfoPage.decisions.map((d) => `${d.title}: ${d.text}`),
+  ...projectInfoPage.stack.map((group) => `${group.area}: ${list(group.tools)}.`),
 
   "# Contact (page: /contact)",
   `${contactPage.description} Useful to include: ${list(contactPage.next)}. The contact form is the only way to get in touch. No phone number, email address or office address is published.`,

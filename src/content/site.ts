@@ -22,5 +22,6 @@ export const footerNav: NavLink[] = [
   ...mainNav,
   { label: "Ask the agent", href: "/ask-ai" },
   { label: "Contact", href: "/contact" },
+  { label: "Project info", href: "/project-info" },
   { label: "Privacy policy", href: "/privacy-policy" },
 ];

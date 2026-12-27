@@ -53,6 +53,11 @@ const questionsByPath: Record<string, string[]> = {
     "Can I leave my details here?",
     "How long does a project take?",
   ],
+  "/project-info": [
+    "How was this site built?",
+    "How does the chat agent work?",
+    "Is Northdesk AI a real company?",
+  ],
   "/privacy-policy": [
     "What happens to my chat messages?",
     "Where are my contact details stored?",
