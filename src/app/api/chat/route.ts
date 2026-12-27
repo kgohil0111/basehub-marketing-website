@@ -1,85 +1,82 @@
-import { groq } from "@ai-sdk/groq";
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
-import { searchWebsite } from "@/lib/website-search";
+import { createUIMessageStreamResponse, streamText, tool, toUIMessageStream } from "ai";
+import { z } from "zod";
 
-const WEBSITE_DOMAIN = "https://basehub-marketing-website-one-sooty.vercel.app";
+import { chatCopy } from "@/content/chat";
+import { chatRequestSchema, LEAD_TOOL } from "@/lib/chat-config";
+import { buildInstructions } from "@/lib/chat-prompt";
+import { getModel } from "@/lib/llm";
+import { rateLimit } from "@/lib/rate-limit";
+import { isSameOrigin, readJson } from "@/lib/request";
 
-export async function POST(req: Request) {
-  const { messages }: { messages: UIMessage[] } = await req.json();
-  console.log(messages, "messages");
+export const maxDuration = 30;
 
-  // Get the last user message to search for relevant content
-  const lastMessage = messages[messages.length - 1];
-  let userQuery = "";
-  if (lastMessage?.parts) {
-    for (const part of lastMessage.parts) {
-      if ("text" in part) {
-        userQuery = part.text;
-        break;
-      }
-    }
+const MINUTE = 60_000;
+
+export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return fail("This request isn't allowed.", 403);
+
+  const limit = rateLimit("chat", request, [
+    { limit: 8, windowMs: MINUTE },
+    { limit: 40, windowMs: 24 * 60 * MINUTE },
+  ]);
+  if (!limit.ok) {
+    return fail(
+      limit.retryAfter > 120
+        ? "You've reached today's limit for this demo. The contact form still works."
+        : `That was a lot of questions at once. Please wait ${limit.retryAfter} seconds.`,
+      429,
+      { "Retry-After": String(limit.retryAfter) },
+    );
   }
 
-  // Search the website for relevant content
-  let websiteContext = "";
-  const isGreeting = /^(hi|hello|hey|sup|yo|greetings|howdy)\s*$/i.test(userQuery.trim());
+  const parsed = chatRequestSchema.safeParse(await readJson(request, 60_000));
+  if (!parsed.success) return fail("That message is empty or too long.", 400);
 
-  if (userQuery && userQuery.length > 3 && !isGreeting) {
-    console.log(`Searching website for: "${userQuery}"`);
-    try {
-      // Add timeout to prevent hanging
-      const searchPromise = searchWebsite(userQuery, 3); // Reduced to 3 pages for speed
-      const timeoutPromise = new Promise<[]>(
-        (resolve) => setTimeout(() => resolve([]), 10000), // 10 second timeout
-      );
-
-      const searchResults = await Promise.race([searchPromise, timeoutPromise]);
-
-      if (searchResults.length > 0) {
-        websiteContext =
-          "\n\nRELEVANT WEBSITE CONTENT:\n" +
-          searchResults
-            .map(
-              (result) =>
-                `\n---\nPage: ${result.title}\nURL: ${result.url}\nContent: ${result.content}\n---`,
-            )
-            .join("\n");
-        console.log(`Found ${searchResults.length} relevant results`);
-      } else {
-        console.log("No relevant results found");
-      }
-    } catch (error) {
-      console.error("Error searching website:", error);
-      websiteContext = "\n\n[Website search temporarily unavailable]";
-    }
-  } else if (isGreeting) {
-    console.log("Greeting detected, skipping search");
+  const model = getModel();
+  if (!model) {
+    console.error("Chat: no model configured. Check LLM_PROVIDER, LLM_MODEL and LLM_API_KEY.");
+    return fail(chatCopy.errorFallback, 503);
   }
 
   const result = streamText({
-    model: groq("openai/gpt-oss-120b"),
-    system: `You are a helpful assistant for the website ${WEBSITE_DOMAIN}.
-
-IMPORTANT RULES:
-1. You can ONLY answer questions about content from ${WEBSITE_DOMAIN}
-2. Base your answers ONLY on the "RELEVANT WEBSITE CONTENT" provided to you
-3. If no relevant content is provided, politely say you can only help with questions about this website
-4. Always cite the page URL when providing information (use the URLs from the context)
-5. For general greetings ("hi", "hello", "hey"), you can respond naturally and introduce yourself as the website assistant
-6. Never make up information - only use what's provided in the context
-
-When answering:
-- Use the RELEVANT WEBSITE CONTENT provided below
-- IMPORTANT: Format ALL links as standard Markdown: [clickable text](url)
-- Example: "Check our [Pricing page](https://basehub-marketing-website-one-sooty.vercel.app/pricing) for details"
-- DO NOT use brackets like 【】or [] around bare URLs
-- DO NOT write URLs without making them clickable links
-- Always write links as: [descriptive text](https://full-url-here)
-- If you mention a page, make it a clickable link
-- If the content doesn't contain the answer, say "I couldn't find that information on the website"
-- Be conversational and helpful${websiteContext}`,
-    messages: convertToModelMessages(messages),
+    model,
+    instructions: buildInstructions(parsed.data.path),
+    messages: parsed.data.messages,
+    tools: {
+      // No execute function: the browser shows the form and the visitor submits it.
+      [LEAD_TOOL]: tool({
+        description:
+          "Shows the contact form inside the chat. Use it when the visitor wants to buy, start a project, get a quote, book a call, talk to a person or leave their details.",
+        inputSchema: z.object({}),
+      }),
+    },
+    temperature: 0.2,
+    maxOutputTokens: 600,
+    maxRetries: 0,
+    abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(25_000)]),
+    providerOptions: { groq: { reasoningEffort: "low", reasoningFormat: "hidden" } },
+    onError: ({ error }) => console.error("Chat: model error.", describe(error)),
   });
 
-  return result.toUIMessageStreamResponse();
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({
+      stream: result.stream,
+      sendReasoning: false,
+      onError: (error) => (isBusy(error) ? chatCopy.errorBusy : chatCopy.errorFallback),
+    }),
+  });
+}
+
+function fail(error: string, status: number, headers?: HeadersInit) {
+  return Response.json({ error }, { status, headers });
+}
+
+function isBusy(error: unknown) {
+  return error instanceof Error && "statusCode" in error && error.statusCode === 429;
+}
+
+function describe(error: unknown) {
+  if (!(error instanceof Error)) return "unknown";
+  const status = "statusCode" in error ? ` (${String(error.statusCode)})` : "";
+  return `${error.name}${status}: ${error.message}`;
 }
