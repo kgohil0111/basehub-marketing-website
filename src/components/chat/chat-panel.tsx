@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { LeadForm } from "@/components/lead-form";
 import { chatCopy, suggestedQuestions } from "@/content/chat";
 import { leadForm } from "@/content/contact";
-import { MAX_MESSAGE_LENGTH } from "@/lib/chat-config";
+import { type ChatSource, MAX_MESSAGE_LENGTH } from "@/lib/chat-config";
 import { ChatMarkdown } from "./chat-markdown";
 import { ChatPipeline } from "./chat-pipeline";
 import { asksForLead, messageText, useSharedChat } from "./chat-provider";
@@ -136,6 +136,12 @@ export function ChatPanel({
                   </AgentMessage>
                 ) : asksForLead(message) ? (
                   <AgentMessage>{chatCopy.leadIntro}</AgentMessage>
+                ) : null}
+                {message.metadata?.sources?.length &&
+                messageText(message) &&
+                !asksForLead(message) &&
+                !(busy && message === last) ? (
+                  <Sources sources={message.metadata.sources} onNavigate={onClose} />
                 ) : null}
                 {message.id === leadMessageId ? (
                   leadSent ? (
@@ -266,6 +272,28 @@ function AgentMessage({ children }: { children: React.ReactNode }) {
     <div className="max-w-[92%] text-sm leading-6 [overflow-wrap:anywhere]">
       <span className="sr-only">Agent: </span>
       {children}
+    </div>
+  );
+}
+
+/** The pages the retrieval step found for this answer. */
+function Sources({ sources, onNavigate }: { sources: ChatSource[]; onNavigate?: () => void }) {
+  return (
+    <div className="text-muted-foreground -mt-2 flex flex-wrap items-center gap-x-3 font-mono text-xs">
+      <span>Sources</span>
+      <ul className="contents">
+        {sources.map((source) => (
+          <li key={source.url}>
+            <Link
+              href={source.url}
+              onClick={onNavigate}
+              className="hover:text-foreground inline-flex min-h-8 items-center underline underline-offset-4 transition-colors"
+            >
+              {source.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -37,3 +37,6 @@ export type Package = {
 export type Faq = { question: string; answer: string };
 
 export type PageIntro = { title: string; description: string };
+
+/** One retrievable piece of the site. `url` is a path on this site, with an optional #anchor. */
+export type KnowledgeChunk = { id: string; title: string; url: string; content: string };

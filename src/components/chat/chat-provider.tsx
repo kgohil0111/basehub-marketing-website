@@ -1,17 +1,22 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, type UIMessage } from "ai";
+import { DefaultChatTransport } from "ai";
 import { usePathname } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { chatCopy } from "@/content/chat";
-import { LEAD_TOOL, MAX_HISTORY, MAX_MESSAGE_LENGTH } from "@/lib/chat-config";
+import {
+  type ChatMessage,
+  LEAD_TOOL,
+  MAX_HISTORY,
+  MAX_MESSAGE_LENGTH,
+} from "@/lib/chat-config";
 
 const STORAGE_KEY = "northdesk-chat";
 
 type ChatContextValue = {
-  messages: UIMessage[];
+  messages: ChatMessage[];
   status: "submitted" | "streaming" | "ready" | "error";
   error: string | null;
   leadSent: boolean;
@@ -36,15 +41,15 @@ export function useSharedChat() {
 // Smaller models sometimes write the name of the form tool as text. Visitors should never see that.
 const leakedTool = /\[?\bshow[_ ]lead[_ ]form\b\]?(\([^)]*\))?/gi;
 
-export function messageText(message: UIMessage) {
+export function messageText(message: ChatMessage) {
   const text = message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
   return message.role === "assistant" ? text.replace(leakedTool, "").trimEnd() : text;
 }
 
-export const asksForLead = (message: UIMessage) =>
+export const asksForLead = (message: ChatMessage) =>
   message.parts.some((part) => part.type === `tool-${LEAD_TOOL}`);
 
-const transport = new DefaultChatTransport<UIMessage>({
+const transport = new DefaultChatTransport<ChatMessage>({
   api: "/api/chat",
   prepareSendMessagesRequest: ({ messages, body }) => ({
     body: {
@@ -70,7 +75,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const restored = useRef(false);
 
   const { messages, sendMessage, regenerate, setMessages, status, error, stop, clearError } =
-    useChat({ transport });
+    useChat<ChatMessage>({ transport });
 
   // Restore after hydration, so that the server and the first client render match.
   useEffect(() => {

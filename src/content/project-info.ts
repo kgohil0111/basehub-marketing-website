@@ -27,19 +27,19 @@ export const projectInfoPage: PageIntro & {
     { label: "Type", value: "Portfolio concept" },
     { label: "Scope", value: "Design, copy, frontend, backend" },
     { label: "Built with", value: "Next.js, React, TypeScript" },
-    { label: "Integrations", value: "Groq, HubSpot" },
+    { label: "Integrations", value: "Groq, OpenAI, Neon, HubSpot" },
   ],
   overviewTitle: "Overview",
   overview: [
-    "The goal was to show an AI agent doing a real job on a real website: answer visitors' questions, stay within what the site says, and pass interested people to a CRM.",
+    "The goal was to build a retrieval-augmented generation (RAG) pipeline and put it to work on a real website: find the content that answers a visitor's question, reply using only that, and pass interested people to a CRM.",
     "The agency, its services and its use cases are made up. The software is not. Every chat reply comes from a live language model, and every form submission goes to HubSpot.",
-    "It started from a BaseHub marketing template. The CMS, the template's pages and an earlier vector-search chat were replaced with the site you see now. The color theme and the hero layout are adapted from 21st.dev.",
+    "It started from a BaseHub marketing template. The CMS and the template's pages were replaced with the site you see now. The color theme and the hero layout are adapted from 21st.dev.",
   ],
   featuresTitle: "What it does",
   features: [
     {
       title: "Chat agent",
-      text: "Streams answers based on the site's own content and links to the relevant page. The conversation follows the visitor from page to page.",
+      text: "Searches the site's content by meaning, streams an answer based on what it finds and shows the source pages. The conversation follows the visitor from page to page.",
     },
     {
       title: "Lead capture in the chat",
@@ -55,34 +55,34 @@ export const projectInfoPage: PageIntro & {
     },
   ],
   flowTitle: "How a chat message is handled",
-  flowDescription: "Each question goes through the same four steps.",
+  flowDescription: "The site's content is split into chunks, embedded and stored ahead of time. Each question then goes through the same four steps.",
   flow: [
     {
       title: "Check",
       text: "The route checks the request's origin, applies a rate limit and validates the message with Zod.",
     },
     {
-      title: "Add context",
-      text: "The site's content and the agent's rules are added as instructions, along with the page the visitor is on.",
+      title: "Retrieve",
+      text: "The question is turned into an embedding, and pgvector finds the six chunks of site content closest to it in meaning.",
     },
     {
       title: "Generate",
-      text: "The Vercel AI SDK streams the reply. If the main model is busy or fails to start, a second one takes over.",
+      text: "The model gets those chunks with the agent's rules, and the Vercel AI SDK streams the reply. If the main model is busy or fails to start, a second one takes over.",
     },
     {
       title: "Respond or hand off",
-      text: "The visitor gets a text answer, or the contact form when they ask to talk to someone.",
+      text: "The visitor gets an answer with its sources, or the contact form when they ask to talk to someone.",
     },
   ],
   decisionsTitle: "Key decisions",
   decisions: [
     {
-      title: "Full context instead of vector search",
-      text: "The site's content is small enough to fit in the prompt. That removed the embeddings and the vector database, and the agent always sees the whole site.",
+      title: "One chunk per topic",
+      text: "Each service, use case, package and FAQ is its own chunk, instead of text cut every few hundred characters. A match is always a complete thought, with a link to the place it came from.",
     },
     {
       title: "One source for pages and agent",
-      text: "The pages and the agent read the same typed content files. Changing a service updates both, so they can't drift apart.",
+      text: "The pages and the search index are built from the same typed content files. After an edit, one command rebuilds the index.",
     },
     {
       title: "A form instead of free-text details",
@@ -96,13 +96,14 @@ export const projectInfoPage: PageIntro & {
   stackTitle: "Tech stack",
   stack: [
     { area: "Frontend", tools: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4"] },
-    { area: "AI", tools: ["Vercel AI SDK", "Groq", "GPT-OSS 120B", "Tool calling"] },
-    { area: "Backend", tools: ["Next.js route handlers", "Zod", "HubSpot Forms API"] },
+    { area: "AI", tools: ["RAG", "OpenAI embeddings", "Vercel AI SDK", "Groq", "GPT-OSS 120B", "Tool calling"] },
+    { area: "Backend", tools: ["Neon Postgres", "pgvector", "Next.js route handlers", "Zod", "HubSpot Forms API"] },
   ],
   limitsTitle: "Known limits",
   limits: [
     "Rate limits are kept in memory, so they reset when a server instance restarts. A strict limit would need a shared store such as Redis.",
-    "Sending all content with every question works at this size. A much larger site would need search again.",
+    "The site is small enough to fit in a single prompt, so search isn't strictly needed here. It is used to show the pattern, which keeps working as content grows.",
+    "The index is rebuilt by hand after content changes. Until then the agent answers from the older text.",
     "Like any language model, the agent can still make mistakes. Its rules reduce that but can't rule it out.",
   ],
   tryTitle: "Try it yourself",

@@ -6,7 +6,7 @@ export const privacyPage: PageIntro & {
 } = {
   title: "Privacy policy",
   description: "What this site collects, why, and who processes it.",
-  updated: "25 December 2026",
+  updated: "28 December 2026",
   sections: [
     {
       title: "Who runs this site",
@@ -24,7 +24,7 @@ export const privacyPage: PageIntro & {
     {
       title: "The chat agent",
       text: [
-        "Messages you type in the chat are sent to an AI provider, currently Groq, which generates the reply. Please don't type sensitive information in the chat.",
+        "Messages you type in the chat are sent to two AI providers: OpenAI, which turns your question into numbers so we can search this site's content, and Groq, which generates the reply. Please don't type sensitive information in the chat.",
         "The conversation is kept in your browser tab so that it follows you between pages. It is removed when you reset the chat or close the tab. We don't save conversations in a database of our own.",
       ],
     },

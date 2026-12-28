@@ -5,12 +5,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "ingest": "tsx --conditions=react-server --env-file=.env.local scripts/ingest.ts"
   },
   "dependencies": {
     "@ai-sdk/groq": "^4.0.102",
     "@ai-sdk/openai": "^4.0.144",
     "@ai-sdk/react": "^4.0.216",
+    "@neondatabase/serverless": "^1.2.2",
     "@tailwindcss/postcss": "^4.3.5",
     "ai": "^7.1.20",
     "clsx": "^2.1.1",
@@ -33,6 +35,7 @@
     "eslint-config-next": "16.5.3",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   },
   "private": true

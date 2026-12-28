@@ -1,3 +1,4 @@
+import type { UIMessage } from "ai";
 import { z } from "zod";
 
 export const MAX_MESSAGE_LENGTH = 500;
@@ -26,3 +27,7 @@ export const chatRequestSchema = z.object({
 });
 
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
+
+/** A page the answer was based on, shown under the reply. */
+export type ChatSource = { title: string; url: string };
+export type ChatMessage = UIMessage<{ sources?: ChatSource[] }>;

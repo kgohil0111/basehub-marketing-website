@@ -2,13 +2,15 @@ import { createUIMessageStreamResponse, streamText, tool, toUIMessageStream } fr
 import { z } from "zod";
 
 import { chatCopy } from "@/content/chat";
-import { chatRequestSchema, LEAD_TOOL } from "@/lib/chat-config";
+import { type ChatMessage, chatRequestSchema, LEAD_TOOL } from "@/lib/chat-config";
 import { buildInstructions } from "@/lib/chat-prompt";
 import { getModel } from "@/lib/llm";
+import { getSources, retrieve } from "@/lib/rag/retrieve";
+import type { RetrievedChunk } from "@/lib/rag/store";
 import { rateLimit } from "@/lib/rate-limit";
 import { isSameOrigin, readJson } from "@/lib/request";
 
-export const maxDuration = 30;
+export const maxDuration = 40;
 
 const MINUTE = 60_000;
 
@@ -38,9 +40,18 @@ export async function POST(request: Request) {
     return fail(chatCopy.errorFallback, 503);
   }
 
+  let chunks: RetrievedChunk[];
+  try {
+    chunks = await retrieve(parsed.data.messages, request.signal);
+  } catch (error) {
+    console.error("Chat: retrieval error.", describe(error));
+    return fail(chatCopy.errorFallback, 503);
+  }
+  const sources = getSources(chunks);
+
   const result = streamText({
     model,
-    instructions: buildInstructions(parsed.data.path),
+    instructions: buildInstructions(parsed.data.path, chunks),
     messages: parsed.data.messages,
     tools: {
       // No execute function: the browser shows the form and the visitor submits it.
@@ -62,6 +73,8 @@ export async function POST(request: Request) {
     stream: toUIMessageStream({
       stream: result.stream,
       sendReasoning: false,
+      messageMetadata: ({ part }) =>
+        part.type === "start" ? ({ sources } satisfies ChatMessage["metadata"]) : undefined,
       onError: (error) => (isBusy(error) ? chatCopy.errorBusy : chatCopy.errorFallback),
     }),
   });

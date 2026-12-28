@@ -1,14 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import { BookOpenText, MessageSquareText, Reply, UserRoundCheck } from "lucide-react";
+import { MessageSquareText, Reply, Search, UserRoundCheck } from "lucide-react";
 import { Fragment } from "react";
 
 import { asksForLead, useSharedChat } from "./chat-provider";
 
 const steps = [
   { label: "Question", icon: MessageSquareText },
-  { label: "Site content", icon: BookOpenText },
+  { label: "Search", icon: Search },
   { label: "Answer", icon: Reply },
   { label: "Follow up", icon: UserRoundCheck },
 ];
